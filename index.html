@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"
+        integrity="sha512-NcZdtrT77bJr4STcmsGAESr06BYGE8woZdSdEgqnpyqac7sugNO+Tr4bGwGF3MsnEkGKhU2KL2xh6Ec+BqsaHA=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+</head>
+<style>
+    * {
+        padding: 0;
+        margin: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        width: 100%;
+        height: 100vh;
+    }
+
+    #wrapper {
+        width: 100%;
+        height: 100%;
+    }
+
+    .dot {
+        width: 14px;
+        height: 14px;
+        /* background-color: black; */
+        border-radius: 50%;
+        position: absolute;
+    }
+
+    button {
+        position: relative;
+        z-index: 10;
+    }
+</style>
+
+<body>
+
+    <div id="wrapper">
+        <button disabled="true">Reset</button>
+        <button disabled="true">Undo</button>
+        <button disabled="true">Redo</button>
+    </div>
+
+    <script>
+
+
+        let resetbtn = document.querySelectorAll("button")[0];
+        let undobtn = document.querySelectorAll("button")[1];
+        let redobtn = document.querySelectorAll("button")[2];
+
+        let createCircle = [];
+        let deleteCircle = [];
+        let colours = [
+            "red",
+            "blue",
+            "pink",
+            "yellow",
+            "indigo",
+            "violet"
+        ]
+
+        function createdot(x, y) {
+            let dot = document.createElement("div")
+            dot.className = "dot"
+            dot.style.left = x + "px"
+            dot.style.top = y + "px"
+            document.body.appendChild(dot)
+            return dot;
+        }
+
+        document.body.addEventListener("click", function (e) {
+            if (e.target.tagName === 'BUTTON') return;
+
+            let dotobj = {
+                color: colours[Math.floor(Math.random() * colours.length)],
+                id: Date.now(),
+                x: e.clientX,
+                y: e.clientY,
+                element: createdot(e.clientX, e.clientY, colours[Math.floor(Math.random() * colours.length)])
+            }
+            dotobj.element.style.backgroundColor = dotobj.color
+            createCircle.push(dotobj)
+            console.log(colours)
+            // console.log(dotobj)
+            checkbuttons();
+        })
+
+
+
+        resetbtn.addEventListener("click", function () {
+            createCircle.forEach(dotobj => {
+                dotobj.element.remove()
+            })
+            createCircle = [];
+            deleteCircle = []
+            checkbuttons()
+        })
+
+        undobtn.addEventListener("click", function () {
+            if (createCircle.length > 0) {
+                let lastdot = createCircle.pop()
+                lastdot.element.remove()
+                deleteCircle.push(lastdot)
+                checkbuttons()
+            }
+        })
+
+        redobtn.addEventListener("click", function () {
+            if (deleteCircle.length > 0) {
+                let dotobj = deleteCircle.pop();
+
+                dotobj.element = createdot(dotobj.x, dotobj.y)
+                createCircle.push(dotobj)
+                checkbuttons()
+            }
+        })
+
+        function checkbuttons() {
+            if (createCircle.length === 0) {
+                resetbtn.disabled = true;
+                undobtn.disabled = true;
+            } else {
+                resetbtn.disabled = false;
+                undobtn.disabled = false;
+            }
+
+            if (deleteCircle.length === 0) {
+                redobtn.disabled = true;
+            } else {
+                redobtn.disabled = false;
+            }
+        }
+
+    </script>
+</body>
+
+</html>
